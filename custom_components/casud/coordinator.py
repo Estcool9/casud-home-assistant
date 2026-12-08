@@ -1,43 +1,33 @@
-from datetime import timedelta, datetime
-from zoneinfo import ZoneInfo
-import hashlib
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.storage import Store
+import json
 import logging
-from .model import parse
-URL = "https://raw.githubusercontent.com/rundata-re/rundata/main/src/vie/collecte-casud.json"
-TZ = ZoneInfo("Indian/Reunion")
+from pathlib import Path
+from datetime import timedelta
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from .model import validate
+
+LOGGER = logging.getLogger(__name__)
+
+
 class Coordinator(DataUpdateCoordinator):
-    def __init__(self,hass,entry):
-        super().__init__(hass,logging.getLogger(__name__),name="CASUD",update_interval=timedelta(days=1),config_entry=entry)
-        self.entry=entry
-        self.store=Store(hass,1,"casud."+entry.entry_id)
-        self.error=None
+    def __init__(self, hass, entry):
+        super().__init__(hass, LOGGER, name="CASUD", config_entry=entry,
+                         update_interval=timedelta(minutes=5))
+        self.entry = entry
+        self.path = Path(hass.config.path("casud_data", "schedule.json"))
+        self.error = None
+
     async def _async_update_data(self):
-        old=await self.store.async_load()
+        def read():
+            return validate(json.loads(self.path.read_text()), self.entry.data["sector"])
         try:
-            session=async_get_clientsession(self.hass)
-            async with session.get(URL,timeout=30) as response:
-                response.raise_for_status()
-                raw=await response.json(content_type=None)
-            now=datetime.now(TZ)
-            new=parse(raw,self.entry.data["sector"],now.date())
-            async with session.get(new["pdf"],timeout=60) as response:
-                response.raise_for_status()
-                pdf=await response.read()
-            if not pdf.startswith(b"%PDF"):
-                raise ValueError("Invalid PDF")
-            digest=hashlib.sha256(pdf).hexdigest()
-            if old and old.get("pdf_sha256") != digest and old.get("source_updated") == new["source_updated"]:
-                raise ValueError("Official PDF changed without upstream update")
-            new["pdf_sha256"]=digest
-            new["last_sync"]=now.isoformat()
-            await self.store.async_save(new)
-            self.error=None
-            return new
+            data = await self.hass.async_add_executor_job(read)
+            if not data["years"]:
+                raise ValueError("no validated calendar")
+            self.error = None
+            return data
         except Exception as exc:
-            self.error=str(type(exc).__name__)
-            if old:
-                return old
-            raise UpdateFailed("CASUD source unavailable or invalid") from exc
+            self.error = type(exc).__name__
+            if self.data:
+                return self.data
+            raise UpdateFailed("No validated CASUD calendar") from exc
+

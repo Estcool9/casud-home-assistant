@@ -1,1 +1,6 @@
-{"name":"CASUD","render_readme":true}
+{
+  "name": "CASUD",
+  "homeassistant": "2026.11.0",
+  "render_readme": true
+}
+

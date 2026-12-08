@@ -1,0 +1,19 @@
+[Unit]
+Description=CASUD official calendar verification
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/casud/collect.py --config /opt/casud/config.json --output /srv/homeassistant/casud_data/schedule.json
+Nice=10
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/homeassistant/casud_data
+UMask=0077
+MemoryMax=768M
+

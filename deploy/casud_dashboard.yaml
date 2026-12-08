@@ -1,0 +1,65 @@
+title: Collecte CASUD
+views:
+  - title: Collectes
+    path: collectes
+    icon: mdi:trash-can-outline
+    cards:
+      - type: markdown
+        content: |-
+          ## Prochaine collecte
+          {% set day = state_attr('sensor.casud_prochaine_collecte', 'date') %}
+          {% if day %}**{{ states('sensor.casud_prochaine_collecte') }}**
+
+          {{ state_attr('sensor.casud_prochaine_collecte','jour') | capitalize }} {{ day }} · J-{{ state_attr('sensor.casud_prochaine_collecte','jours_restants') }}
+          {% else %}Aucune prochaine date officielle disponible.{% endif %}
+
+          État : {{ states('sensor.casud_synchronisation') }}
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.casud_jours_avant_ordures_menageres
+            name: Bac vert
+            color: green
+          - type: tile
+            entity: sensor.casud_jours_avant_tri
+            name: Bac jaune
+            color: amber
+          - type: tile
+            entity: sensor.casud_jours_avant_dechets_verts
+            name: Végétaux
+            color: lime
+          - type: tile
+            entity: sensor.casud_jours_avant_encombrants
+            name: Encombrants
+            color: brown
+      - type: markdown
+        title: Les 30 prochains jours
+        content: |-
+          {% for x in state_attr('sensor.casud_prochaine_collecte','collectes_30_jours') | default([], true) %}
+          {{ {'OM':'🟢','CS':'🟡','DV':'🌿','EN':'📦'}[x.kind] }} **{{ x.jour | capitalize }} {{ x.date[8:10] }}/{{ x.date[5:7] }}** — {{ x.type }}
+
+          {% else %}Aucune date officielle disponible.{% endfor %}
+      - type: calendar
+        initial_view: listWeek
+        entities:
+          - calendar.casud_collectes
+      - type: entities
+        title: Rappels et synchronisation
+        entities:
+          - sensor.casud_synchronisation
+          - sensor.casud_derniere_synchronisation
+          - input_boolean.casud_silence_om
+          - input_boolean.casud_silence_cs
+          - input_boolean.casud_silence_dv
+          - input_boolean.casud_silence_en
+      - type: markdown
+        title: Google Calendar
+        content: |-
+          [Ajouter le calendrier CASUD à Google Calendar](GOOGLE_SUBSCRIBE_URL)
+
+          [Lien d'abonnement ICS](PRIVATE_ICS_URL)
+
+          Abonnez-vous au lien, ne téléchargez pas une copie à importer. Google actualise le flux à sa propre cadence.
+

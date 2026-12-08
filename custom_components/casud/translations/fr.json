@@ -1,1 +1,20 @@
-{"config":{"step":{"user":{"title":"CASUD","data":{"sector":"Secteur officiel"}}},"abort":{"already_configured":"Secteur déjà configuré"}}}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CASUD",
+        "description": "Le collecteur local doit d’abord fournir un calendrier validé.",
+        "data": {
+          "sector": "Secteur officiel"
+        }
+      }
+    },
+    "error": {
+      "no_data": "Aucun calendrier local validé pour ce secteur."
+    },
+    "abort": {
+      "already_configured": "Secteur déjà configuré."
+    }
+  }
+}
+

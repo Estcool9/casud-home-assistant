@@ -1,1 +1,20 @@
-{"config":{"step":{"user":{"title":"CASUD","data":{"sector":"Secteur officiel"}}},"abort":{"already_configured":"Secteur déjà configuré"}}}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CASUD",
+        "description": "The local collector must provide a validated schedule first.",
+        "data": {
+          "sector": "Official sector"
+        }
+      }
+    },
+    "error": {
+      "no_data": "No validated local schedule for this sector."
+    },
+    "abort": {
+      "already_configured": "Sector already configured."
+    }
+  }
+}
+
