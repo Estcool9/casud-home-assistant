@@ -1,0 +1,13 @@
+{
+  "domain": "casud",
+  "name": "CASUD",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/Estcool9/casud-home-assistant",
+  "codeowners": [
+    "@Estcool9"
+  ],
+  "iot_class": "cloud_polling",
+  "integration_type": "service",
+  "requirements": []
+}
