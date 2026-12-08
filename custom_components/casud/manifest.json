@@ -1,18 +1,17 @@
 {
   "domain": "casud",
   "name": "CASUD",
-  "version": "0.2.0",
-  "config_flow": true,
-  "documentation": "https://github.com/Estcool9/casud-home-assistant",
-  "issue_tracker": "https://github.com/Estcool9/casud-home-assistant/issues",
   "codeowners": [
     "@Estcool9"
   ],
+  "config_flow": true,
   "dependencies": [
     "http"
   ],
-  "iot_class": "local_polling",
+  "documentation": "https://github.com/Estcool9/casud-home-assistant",
   "integration_type": "service",
-  "requirements": []
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Estcool9/casud-home-assistant/issues",
+  "requirements": [],
+  "version": "0.2.1"
 }
-

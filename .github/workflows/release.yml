@@ -14,8 +14,13 @@ jobs:
       - run: pip install numpy
       - run: python -m compileall -q custom_components scripts
       - run: python -m unittest discover -s tests -v
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
   publish:
-    needs: test
+    needs: [test, hassfest]
     runs-on: ubuntu-latest
     permissions:
       contents: write
