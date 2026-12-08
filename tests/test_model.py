@@ -56,6 +56,29 @@ class Tests(unittest.TestCase):
             self.assertEqual(set(e['years']),{'2026','2027'})
             self.assertEqual(model.health(e,datetime(2027,1,1,tzinfo=model.TZ)),'ok')
             self.assertTrue(all(x[0].year==2027 for x in model.events(e,date(2027,1,1))))
+    def test_new_year_survives_retired_old_pdf(self):
+        with TemporaryDirectory() as td:
+            path=Path(td)/'schedule.json'
+            old=collect.update(CONF,path,get=lambda url:search(PDF) if url.startswith(collect.SEARCH) else b'old',parser=lambda b,y,s:dates(y),now=NOW,delay=0)
+            def fetch(url):
+                if url.startswith(collect.SEARCH): return search(PDF27)
+                if url==PDF: raise OSError('retired')
+                return b'new'
+            new=collect.update(CONF,path,get=fetch,parser=lambda b,y,s:dates(y),now=NOW,delay=0)
+            self.assertEqual(new['status'],'error')
+            self.assertEqual(new['years']['2026'],old['years']['2026'])
+            self.assertIn('2027',new['years'])
+            self.assertIn('2026',new['error'])
+    def test_changed_dates_archive(self):
+        with TemporaryDirectory() as td:
+            path=Path(td)/'schedule.json'
+            a=collect.update(CONF,path,get=lambda url:search(PDF) if url.startswith(collect.SEARCH) else b'old',parser=lambda b,y,s:dates(y),now=NOW,delay=0)
+            updated=dates(2026); updated['CS']=['2026-12-11','2026-12-27']
+            b=collect.update(CONF,path,get=lambda url:search(PDF) if url.startswith(collect.SEARCH) else b'new',parser=lambda b,y,s:updated,now=NOW+timedelta(days=1),delay=0)
+            self.assertNotEqual(a['revision'],b['revision'])
+            history=list((path.parent/'archive').glob('*.json'))
+            self.assertEqual(len(history),1)
+            self.assertEqual(json.loads(history[0].read_text())['record'],a['years']['2026'])
     def test_calendar(self):
         data={'schema':1,'sector':'Tampon-D','years':{'2026':{'pdf':PDF,'dates':dates(2026),'changed_at':NOW.isoformat()}},'last_success':NOW.isoformat()}
         model.validate(data,'Tampon-D')

@@ -54,12 +54,17 @@ views:
           - input_boolean.casud_silence_cs
           - input_boolean.casud_silence_dv
           - input_boolean.casud_silence_en
+      - type: button
+        name: Ajouter à Google Calendar
+        icon: mdi:calendar-plus
+        tap_action:
+          action: url
+          url_path: GOOGLE_SUBSCRIBE_URL
       - type: markdown
-        title: Google Calendar
+        title: Abonnement automatique
         content: |-
-          [Ajouter le calendrier CASUD à Google Calendar](GOOGLE_SUBSCRIBE_URL)
+          [Copier le lien d'abonnement ICS](PRIVATE_ICS_URL) (clic droit ou appui long → copier le lien).
 
-          [Lien d'abonnement ICS](PRIVATE_ICS_URL)
+          Si le bouton Google ne fonctionne pas, ouvrir [Google Calendar – Ajouter par URL](https://calendar.google.com/calendar/u/0/r/settings/addbyurl) sur un ordinateur et coller ce lien. Ne pas importer une copie du fichier.
 
-          Abonnez-vous au lien, ne téléchargez pas une copie à importer. Google actualise le flux à sa propre cadence.
-
+          Google actualise le flux à sa propre cadence.

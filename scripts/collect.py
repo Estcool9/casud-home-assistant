@@ -152,25 +152,39 @@ def update(config, path, *, get=fetch, parser=validate_pdf, now=None, delay=3):
         if not wanted:
             raise ValueError("no_current_or_next_calendar")
         years = dict(old["years"])
+        failures = {}
         for year, url in sorted(wanted.items()):
-            if delay:
-                time.sleep(delay)
-            body = get(url)
-            digest = hashlib.sha256(body).hexdigest()
-            previous = years.get(str(year))
-            if previous and previous["sha256"] == digest:
-                record = dict(previous, pdf=url, last_verified=timestamp)
-            else:
-                dates = parser(body, year, config["sector"])
-                record = {"pdf": url, "sha256": digest, "dates": dates,
-                          "changed_at": timestamp, "last_verified": timestamp}
-            years[str(year)] = record
+            try:
+                if delay:
+                    time.sleep(delay)
+                body = get(url)
+                digest = hashlib.sha256(body).hexdigest()
+                previous = years.get(str(year))
+                if previous and previous["sha256"] == digest:
+                    record = dict(previous, pdf=url, last_verified=timestamp)
+                else:
+                    dates = parser(body, year, config["sector"])
+                    changed = previous is None or previous["dates"] != dates
+                    if previous and changed:
+                        archive = path.parent / "archive" / (str(year) + "-" + previous["sha256"][:16] + ".json")
+                        if not archive.exists():
+                            write_json(archive, {"sector": config["sector"], "year": year, "record": previous})
+                    record = {"pdf": url, "sha256": digest, "dates": dates,
+                              "changed_at": timestamp if changed else previous["changed_at"],
+                              "last_verified": timestamp}
+                years[str(year)] = record
+            except Exception as exc:
+                failures[str(year)] = str(exc) if isinstance(exc, ValueError) and re.fullmatch(r"[a-z_]+", str(exc)) else type(exc).__name__
+        # A retired PDF must not prevent a separately validated new year being published.
+        # Keep the older year intact and signal degraded health until all requested PDFs work.
+        if not years:
+            raise ValueError("no_valid_calendar")
         revision = hashlib.sha256(json.dumps(
             {y: x["dates"] for y, x in years.items()}, sort_keys=True).encode()).hexdigest()
-        status = ("missing_current" if str(now.year) not in years else
+        status = ("error" if failures else "missing_current" if str(now.year) not in years else
                   "missing_next" if now.month >= 11 and str(now.year+1) not in years else "ok")
-        new = dict(old, years=years, last_success=timestamp, last_attempt=timestamp,
-                   status=status, error=None, revision=revision)
+        new = dict(old, years=years, last_success=old.get("last_success") if failures else timestamp,
+                   last_attempt=timestamp, status=status, error=failures or None, revision=revision)
         if old.get("revision") != revision:
             new["last_change"] = timestamp
         write_json(path, new)

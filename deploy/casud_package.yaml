@@ -38,8 +38,9 @@ automation:
         {% endfor %}
         {{ ns.items }}
       message: >-
-        {{ 'Demain' if trigger.id | default('evening') == 'evening' else "Aujourd'hui" }},
-        collecte : {{ collections | join(', ') }}. Sortez les bacs la veille à partir de 18 h.
+        {% set weekday = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][as_datetime(target_date).weekday()] %}
+        {{ 'Demain' if trigger.id | default('evening') == 'evening' else "Aujourd'hui" }}, {{ weekday }} :
+        {{ collections | join(', ') }}. Sortez les bacs la veille à partir de 18 h.
     conditions:
       - condition: template
         value_template: "{{ states('sensor.casud_synchronisation') in ['ok','missing_next'] and collections | count > 0 }}"
