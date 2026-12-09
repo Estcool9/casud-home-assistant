@@ -2,19 +2,48 @@
   "config": {
     "step": {
       "user": {
-        "title": "CASUD",
-        "description": "The local collector must provide a validated schedule first.",
+        "title": "Find your collection address",
+        "description": "Select the municipality and enter a distinctive word from the street name (at least three characters). The search is sent only to the official CASUD directory.",
         "data": {
-          "sector": "Official sector"
+          "commune": "Municipality",
+          "query": "Street keyword"
+        }
+      },
+      "address": {
+        "title": "Confirm the official road segment",
+        "description": "Choose the exact street and segment. Different parts of the same road may have different collection days.",
+        "data": {
+          "address": "Official address"
         }
       }
     },
     "error": {
-      "no_data": "No validated local schedule for this sector."
+      "invalid_query": "Enter 3–120 characters.",
+      "cannot_connect": "The official CASUD directory could not be reached.",
+      "no_address": "No validated official address found. Try a more distinctive keyword."
     },
     "abort": {
-      "already_configured": "Sector already configured."
+      "already_configured": "This address is already configured.",
+      "different_sector": "The selected address belongs to a different sector. Add it as a new integration to preserve the existing history.",
+      "reconfigure_successful": "Address updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Collection preferences",
+        "description": "Choose the waste types to track and remind about. All official dates stay in the calendar. Times are Reunion local time. If HTTPS calendar sharing is enabled, reopen Configure to get your private subscription: {calendar_link}. Never share the secret URL publicly.",
+        "data": {
+          "types": "Waste types for checklist and reminders",
+          "reminders": "Enable reminders",
+          "evening": "Previous evening",
+          "morning": "Collection morning",
+          "targets": "Mobile notification recipients (optional)",
+          "skip_completed": "Do not remind for completed tasks",
+          "ics_enabled": "Enable private calendar subscription (HTTPS)",
+          "ics_completion": "Show completion in subscribed calendars (read-only)"
+        }
+      }
     }
   }
 }
-

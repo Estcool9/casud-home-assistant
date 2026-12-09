@@ -1,14 +1,15 @@
 # Changelog
 
-## 0.2.1
+## 0.3.0
+- Portable native PDFium engine and exact address-segment search, no external host service.
+- Validated all 32 official 2026 PDFs against Rundata (3,859 dates).
+- Shared native checklist, configurable reminders and optional completion in private ICS.
+- Multi-entry cache, per-household state, preserved legacy entity IDs and subscription during migration.
+- English/French documentation, simplified dashboard examples, standalone CLI and Marketplace/HACS packaging.
 
-- Sort manifest keys for Hassfest. Add Hassfest as a release gate. HACS validation is restricted to public repositories; this private repository remains deployable manually. No runtime logic change.
+## 0.2.1
+- Manifest and Hassfest validation fixes.
 
 ## 0.2.0
+- Validated multi-year PDF collector, sensors, calendar, private ICS and daily host timer.
 
-- Official PDF lookup with exact street/sector validation and no inferred recurrence.
-- Atomic multi-year cache, previous revision archive, independent annual validation.
-- Local coordinator, date/countdown sensors, calendar, ICS with private capability token.
-- Example dashboard, reminder automations, source-health alerts and systemd timer.
-- Tests for rollover, exact sector, report dates, duplicates, failure/recovery and archive.
-- Google API authorization and HACS catalog validation remain separate tasks.

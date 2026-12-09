@@ -1,59 +1,40 @@
-title: Collecte CASUD
+title: Collectes CASUD
 views:
-  - title: Collectes
+  - title: À sortir
     path: collectes
     icon: mdi:trash-can-outline
     cards:
       - type: markdown
         content: |-
-          ## Prochaine collecte
-          {% set day = state_attr('sensor.casud_prochaine_collecte', 'date') %}
-          {% if day %}**{{ states('sensor.casud_prochaine_collecte') }}**
-
-          {{ state_attr('sensor.casud_prochaine_collecte','jour') | capitalize }} {{ day }} · J-{{ state_attr('sensor.casud_prochaine_collecte','jours_restants') }}
-          {% else %}Aucune prochaine date officielle disponible.{% endif %}
-
-          État : {{ states('sensor.casud_synchronisation') }}
-      - type: grid
-        columns: 2
-        square: false
-        cards:
-          - type: tile
-            entity: sensor.casud_jours_avant_ordures_menageres
-            name: Bac vert
-            color: green
-          - type: tile
-            entity: sensor.casud_jours_avant_tri
-            name: Bac jaune
-            color: amber
-          - type: tile
-            entity: sensor.casud_jours_avant_dechets_verts
-            name: Végétaux
-            color: lime
-          - type: tile
-            entity: sensor.casud_jours_avant_encombrants
-            name: Encombrants
-            color: brown
+          {% set rows = state_attr('sensor.casud_prochaine_collecte','collectes_30_jours') | default([], true) %}
+          {% set types = state_attr('sensor.casud_prochaine_collecte','types_suivis') | default(['OM','CS'],true) %}
+          {% set upcoming = rows | selectattr('kind','in',types) | list %}
+          {% set next = upcoming | first | default(none) %}
+          ## {% if next %}{{ next.jour | capitalize }} {{ next.date[8:10] }}/{{ next.date[5:7] }}{% else %}Aucune prochaine date validée{% endif %}
+          {% if next %}{% for x in upcoming if x.date == next.date %}
+          {{ '✅' if x.done else {'OM':'🟢','CS':'🟡','DV':'🌿','EN':'📦'}[x.kind] }} **{{ x.type }}**
+          {% endfor %}{% endif %}
+          {% if states('sensor.casud_synchronisation') not in ['ok','missing_next'] %}⚠️ Source à vérifier.{% endif %}
+      - type: todo-list
+        entity: todo.casud_a_sortir
+        title: Poubelles à sortir
       - type: markdown
-        title: Les 30 prochains jours
+        title: Prochaines collectes
         content: |-
-          {% for x in state_attr('sensor.casud_prochaine_collecte','collectes_30_jours') | default([], true) %}
-          {{ {'OM':'🟢','CS':'🟡','DV':'🌿','EN':'📦'}[x.kind] }} **{{ x.jour | capitalize }} {{ x.date[8:10] }}/{{ x.date[5:7] }}** — {{ x.type }}
+          {% set rows = state_attr('sensor.casud_prochaine_collecte','collectes_30_jours') | default([],true) %}
+          {% set types = state_attr('sensor.casud_prochaine_collecte','types_suivis') | default(['OM','CS'],true) %}
+          {% for x in (rows | selectattr('kind','in',types) | list)[:5] %}
+          {{ '✅' if x.done else {'OM':'🟢','CS':'🟡','DV':'🌿','EN':'📦'}[x.kind] }} {{ x.jour | capitalize }} {{ x.date[8:10] }}/{{ x.date[5:7] }} — {{ x.type }}
 
           {% else %}Aucune date officielle disponible.{% endfor %}
+  - title: Agenda
+    path: agenda
+    icon: mdi:calendar-month
+    cards:
       - type: calendar
         initial_view: listWeek
         entities:
           - calendar.casud_collectes
-      - type: entities
-        title: Rappels et synchronisation
-        entities:
-          - sensor.casud_synchronisation
-          - sensor.casud_derniere_synchronisation
-          - input_boolean.casud_silence_om
-          - input_boolean.casud_silence_cs
-          - input_boolean.casud_silence_dv
-          - input_boolean.casud_silence_en
       - type: button
         name: Ajouter à Google Calendar
         icon: mdi:calendar-plus
@@ -61,10 +42,7 @@ views:
           action: url
           url_path: GOOGLE_SUBSCRIBE_URL
       - type: markdown
-        title: Abonnement automatique
         content: |-
-          [Copier le lien d'abonnement ICS](PRIVATE_ICS_URL) (clic droit ou appui long → copier le lien).
+          [Lien ICS privé](PRIVATE_ICS_URL) — abonnement, pas import.
+          {% if is_state('sensor.casud_synchronisation','missing_next') %}Le prochain calendrier annuel est en attente de publication officielle.{% endif %}
 
-          Si le bouton Google ne fonctionne pas, ouvrir [Google Calendar – Ajouter par URL](https://calendar.google.com/calendar/u/0/r/settings/addbyurl) sur un ordinateur et coller ce lien. Ne pas importer une copie du fichier.
-
-          Google actualise le flux à sa propre cadence.

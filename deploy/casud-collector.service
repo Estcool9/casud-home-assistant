@@ -1,19 +1,17 @@
+# Optional standalone CLI example. Not needed for native Home Assistant.
 [Unit]
 Description=CASUD official calendar verification
 After=network-online.target
 Wants=network-online.target
-
 [Service]
 Type=oneshot
-User=root
-ExecStart=/usr/bin/python3 /opt/casud/collect.py --config /opt/casud/config.json --output /srv/homeassistant/casud_data/schedule.json
-Nice=10
-TimeoutStartSec=180
+User=casud
+ExecStart=/opt/casud/.venv/bin/python /opt/casud/scripts/collect.py sync --config /var/lib/casud/config.json --output /var/lib/casud/schedule.json
+StateDirectory=casud
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=/srv/homeassistant/casud_data
+ProtectHome=true
 UMask=0077
-MemoryMax=768M
+TimeoutStartSec=180
 

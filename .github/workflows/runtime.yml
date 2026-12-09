@@ -1,0 +1,18 @@
+name: Home Assistant runtime smoke test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install 'homeassistant==2026.12.1' -r requirements.txt
+      - run: python tests/runtime_smoke.py

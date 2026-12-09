@@ -2,19 +2,48 @@
   "config": {
     "step": {
       "user": {
-        "title": "CASUD",
-        "description": "Le collecteur local doit d’abord fournir un calendrier validé.",
+        "title": "Rechercher votre adresse de collecte",
+        "description": "Choisissez la commune puis saisissez un mot distinctif du nom de la rue (au moins trois caractères). La recherche est envoyée uniquement à l’annuaire officiel CASUD.",
         "data": {
-          "sector": "Secteur officiel"
+          "commune": "Commune",
+          "query": "Mot-clé de la rue"
+        }
+      },
+      "address": {
+        "title": "Confirmer le tronçon officiel",
+        "description": "Choisissez exactement la rue et le tronçon correspondant. Deux portions d’une même rue peuvent avoir des collectes différentes.",
+        "data": {
+          "address": "Adresse officielle"
         }
       }
     },
     "error": {
-      "no_data": "Aucun calendrier local validé pour ce secteur."
+      "invalid_query": "Saisissez 3 à 120 caractères.",
+      "cannot_connect": "Impossible de joindre l’annuaire officiel CASUD.",
+      "no_address": "Aucune adresse officielle validée. Essayez un mot-clé plus distinctif."
     },
     "abort": {
-      "already_configured": "Secteur déjà configuré."
+      "already_configured": "Cette adresse est déjà configurée.",
+      "different_sector": "Le nouveau secteur est différent. Ajoutez une intégration distincte pour conserver l’historique existant.",
+      "reconfigure_successful": "Adresse mise à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Préférences de collecte",
+        "description": "Choisissez les déchets à suivre et les rappels. Toutes les dates officielles restent dans le calendrier. Horaires de La Réunion. Après activation de l’abonnement HTTPS, rouvrez Configurer pour obtenir le lien privé : {calendar_link}. Ne publiez jamais ce lien secret.",
+        "data": {
+          "types": "Déchets à suivre et à rappeler",
+          "reminders": "Activer les rappels",
+          "evening": "Heure de rappel la veille",
+          "morning": "Heure de rappel le matin",
+          "targets": "Téléphones à notifier (facultatif)",
+          "skip_completed": "Ignorer les tâches déjà terminées",
+          "ics_enabled": "Activer l’abonnement calendrier privé HTTPS",
+          "ics_completion": "Afficher les tâches terminées dans les agendas abonnés (lecture seule)"
+        }
+      }
     }
   }
 }
-
