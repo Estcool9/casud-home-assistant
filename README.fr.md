@@ -17,7 +17,7 @@ Aucun serveur séparé, compte AmiTri, accès SSH ni installation manuelle de Po
 
 ## Au quotidien
 
-Le calendrier conserve les quatre types de collecte. La liste de tâches partagée permet aux membres du foyer de cocher une poubelle sortie ou d'annuler la confirmation, sans déplacer la date officielle. Ajouter une carte Liste de tâches et une carte Calendrier natives suffit.
+Le calendrier conserve les quatre types de collecte. La liste de tâches partagée permet aux membres du foyer de cocher une poubelle sortie ou d'annuler la confirmation, sans déplacer la date officielle. Ajouter une carte Liste de tâches et une carte Calendrier natives suffit. Les quatre capteurs de prochaine collecte peuvent également être affichés dans une carte Entités. [TrashCard est facultatif](docs/USER_GUIDE.md#optional-trashcard-dashboard-display-only) et permet un affichage coloré à partir du calendrier existant, sans modifier l'intégration.
 
 Dans **Configurer**, choisir les types suivis, les téléphones et les horaires : par défaut, bac vert et jaune, 19 h la veille, 7 h 30 le matin (heure réunionnaise). Végétaux et encombrants sont optionnels. Les rappels des tâches terminées peuvent être désactivés.
 

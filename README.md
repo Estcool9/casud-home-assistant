@@ -25,7 +25,7 @@ Home Assistant 2026.12+ (tested against 2026.12.1). Marketplace and HACS require
 
 ## Everyday use
 
-Add the generated **Put out bins** to-do entity to a native To-do list card, and the calendar entity to a native Calendar card. Household members with HA access share the same checklist. Completing a task does not delete or move an official date. The checklist shows today/tomorrow and recently completed tasks.
+Add the generated **Put out bins** to-do entity to a native To-do list card, and the calendar entity to a native Calendar card. The four next-date sensors can also be added to a native Entities card. For a compact, colour-coded dashboard, [TrashCard is supported as an optional presentation layer](docs/USER_GUIDE.md#optional-trashcard-dashboard-display-only). Household members with HA access share the same checklist. Completing a task does not delete or move an official date. The checklist shows today/tomorrow and recently completed tasks.
 
 Under the integration's **Configure** dialog, select waste types and optional mobile recipients. Defaults: green/yellow bins, previous evening at 19:00 and collection morning at 07:30 (Réunion time). Garden waste and bulky waste are optional reminders. All four types remain in the official calendar.
 
