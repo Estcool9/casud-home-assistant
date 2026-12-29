@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- HACS metadata: declare Réunion (RE) as the supported country.
+- Document optional TrashCard dashboard and its native fallback.
+- No runtime change: calendar extraction, entities and reminders are identical to 0.3.0.
+
 ## 0.3.0
 - Portable native PDFium engine and exact address-segment search, no external host service.
 - Validated all 32 official 2026 PDFs against Rundata (3,859 dates).
