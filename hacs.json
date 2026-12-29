@@ -1,5 +1,6 @@
 {
   "name": "CASUD Waste Collection",
+  "country": ["RE"],
   "homeassistant": "2026.12.0",
   "render_readme": true
 }
